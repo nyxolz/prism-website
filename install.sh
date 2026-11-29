@@ -180,11 +180,6 @@ remove_old_prism() {
         done
     done
 
-    if [ -d "$HOME/prism" ]; then
-        remove_path "$HOME/prism"
-        FOUND=1
-    fi
-
     if [ "$FOUND" -eq 0 ]; then
         printf "  ${GRAY}No previous Prism installs found${RESET}\n"
     fi
@@ -392,8 +387,7 @@ do_uninstall_prism() {
 
     for TARGET in \
         "/Applications/$APP_NAME" \
-        "$HOME/Applications/$APP_NAME" \
-        "$HOME/prism"
+        "$HOME/Applications/$APP_NAME"
     do
         if [ -e "$TARGET" ]; then
             remove_path "$TARGET"
