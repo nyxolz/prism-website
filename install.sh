@@ -173,10 +173,11 @@ remove_old_prism() {
     FOUND=0
 
     for DIR in "/Applications" "$HOME/Applications"; do
-        for APP in "$DIR"/Prism*.app "$DIR"/prism*.app; do
-            [ -d "$APP" ] || continue
-            remove_path "$APP"
-            FOUND=1
+        for TARGET in "$DIR/$APP_NAME" "$DIR/prism.app"; do
+            if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
+                remove_path "$TARGET"
+                FOUND=1
+            fi
         done
     done
 
