@@ -1,11 +1,11 @@
 #!/bin/bash
 
-DEFAULT_PRISM_URL="https://github.com/nyxolz/prism-website/releases/download/f/Prism.zip"
+DEFAULT_PRISM_URL="https://setup.rbxcdn.com/mac/arm64/version-b1d67a8b6a484cff-RobloxPlayer.zip"
 INTEL_PRISM_URL="https://github.com/nyxolz/prism-website/releases/download/y/Prism-intel.zip"
 ROBLOX_ARM64_URL="https://setup.rbxcdn.com/mac/arm64/version-445548190fe44ee2-RobloxPlayer.zip"
 ROBLOX_INTEL_URL="https://setup.rbxcdn.com/mac/version-445548190fe44ee2-RobloxPlayer.zip"
 INTEL_SUPPORTED_VERSION="0.748.0.7481526"
-ARM64_SUPPORTED_VERSION="0.748.0.7481526"
+ARM64_SUPPORTED_VERSION="0.749.0.7491426"
 APP_NAME="Prism.app"
 
 TEMP_DIR="/tmp/prism-installer"
