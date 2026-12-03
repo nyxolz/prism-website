@@ -86,59 +86,72 @@ fi
 
 clear
 
-LEFT=$(cat <<'LOGO'
-                                           
-             %%%            *+             
-          %%%%                  -          
-       *
-    %
-   %%
-  %%
-  ******+.     @%.::=+
- ++++**+      %%
- ====-*+
- %---:++      @%%%%     @
- %%::::++     @@@@@@@  %@@
-  %%=::.:       =-:..
-  %%%
-    ******++++               *+=====-==    
-      +++++++++===       ++++========     
-       +++++============+++-======:=       
-          ===============-=======          
-             -====---:-=======             
-LOGO
-)
+print_banner() {
+    local LOGO_COL=43
 
-RIGHT=$(cat <<EOF
-${BOLD}${BLUE}Prism Installer${RESET}
-${GRAY}macOS Roblox External${RESET}
+    local logo_lines=(
+"                                           "
+"             %%%            *+             "
+"          %%%%                  -          "
+"       *####       +++******######%-       "
+"      #####     ++       +++******###      "
+"    %#****   =               +++++*****    "
+"   %%#**+  =                   ====+++++   "
+"  %%##**+.        %%@%%@@        ----====  "
+"  ###**+-       ++***#%@@@.       #:-----  "
+"  ******+.     @%.::=+#%%@-:.-     ##------"
+" ++++**+      %%#*.     %#-.:      ##----= "
+" ====-*+     #@%##       ##*.-     **---== "
+" %---:++      @%%%%     @##*+      ***-=== "
+" %%::::++     @@@@@@@  %@@#*+     ****==== "
+"  %%=::.:       =-:.. #%@@%       ++++===  "
+"  %%%##:..         :+*#%         ++++====  "
+"   #####***-                   *++===-==   "
+"    ******++++               *+=====-==    "
+"      +++++++++===       ++++========      "
+"       +++++============+++-======:=       "
+"          ===============-=======          "
+"             -====---:-=======             "
+    )
 
-${BOLD}Developed by:${RESET}
-${CYAN}•${RESET} kysonlol      github.com/kysonlol
-${CYAN}•${RESET} nyxolz        github.com/nyxolz
-${CYAN}•${RESET} sk            github.com/skdidit
-${CYAN}•${RESET} Armorix Team  github.com/armorixteam
+    local right_lines=(
+"${BOLD}${BLUE}Prism Installer${RESET}"
+"${GRAY}macOS Roblox External${RESET}"
+""
+"${BOLD}Developed by:${RESET}"
+"${CYAN}•${RESET} kysonlol      github.com/kysonlol"
+"${CYAN}•${RESET} nyxolz        github.com/nyxolz"
+"${CYAN}•${RESET} sk            github.com/skdidit"
+"${CYAN}•${RESET} Armorix Team  github.com/armorixteam"
+""
+"${BOLD}Contributors:${RESET}"
+"${CYAN}•${RESET} imeowforcash  github.com/imeowforcash"
+""
+"${BOLD}Prism:${RESET}"
+"${CYAN}•${RESET} v4.5 Public Beta"
+""
+"${BOLD}System:${RESET}"
+"${CYAN}•${RESET} macOS $MACOS"
+"${CYAN}•${RESET} $CHIP"
+"${CYAN}•${RESET} $MODEL"
+""
+"${BOLD}Discord:${RESET}"
+"${CYAN}•${RESET} discord.gg/prismmacos"
+    )
 
-${BOLD}Contributors:${RESET}
-${CYAN}•${RESET} imeowforcash  github.com/imeowforcash
+    local total=${#logo_lines[@]}
+    local r_total=${#right_lines[@]}
+    [ $r_total -gt $total ] && total=$r_total
 
-${BOLD}Prism:${RESET}
-${CYAN}•${RESET} v4.5 Public Beta
+    for (( i=0; i<total; i++ )); do
+        local left_raw="${logo_lines[$i]:-}"
+        local right_raw="${right_lines[$i]:-}"
+        printf "%-${LOGO_COL}s  " "$left_raw"
+        printf "%b\n" "$right_raw"
+    done
+}
 
-${BOLD}System:${RESET}
-${CYAN}•${RESET} macOS $MACOS
-${CYAN}•${RESET} $CHIP
-${CYAN}•${RESET} $MODEL
-
-${BOLD}Discord:${RESET}
-${CYAN}•${RESET} discord.gg/prismmacos
-EOF
-)
-
-paste \
-    <(echo "$LEFT") \
-    <(echo "$RIGHT") \
-    | sed 's/	/        /g'
+print_banner
 
 echo ""
 printf "${GRAY}────────────────────────────────────────${RESET}\n"
@@ -302,26 +315,54 @@ EOF
 
 find_app_bundle() {
     local search_dir="$1"
-
     local found
-    found=$(find "$search_dir" -maxdepth 4 -iname "$APP_NAME" -type d -print -quit 2>/dev/null)
+
+    found=$(find "$search_dir" -maxdepth 6 -iname "$APP_NAME" -type d \
+        ! -path "*/__MACOSX/*" -print -quit 2>/dev/null)
     [ -n "$found" ] && { echo "$found"; return 0; }
 
-    found=$(find "$search_dir" -maxdepth 4 -iname "*.app" -type d \
-        ! -path "*/__MACOSX/*" \
-        -print -quit 2>/dev/null)
+    found=$(find "$search_dir" -maxdepth 6 -iname "*.app" -type d \
+        ! -path "*/__MACOSX/*" -print -quit 2>/dev/null)
     [ -n "$found" ] && { echo "$found"; return 0; }
 
     local inner_zip
-    inner_zip=$(find "$search_dir" -maxdepth 3 -iname "*.zip" -print -quit 2>/dev/null)
+    inner_zip=$(find "$search_dir" -maxdepth 4 -iname "*.zip" \
+        ! -path "*/__MACOSX/*" -print -quit 2>/dev/null)
     if [ -n "$inner_zip" ]; then
         local inner_dir="$search_dir/inner_extracted"
         mkdir -p "$inner_dir"
         ditto -x -k "$inner_zip" "$inner_dir" 2>/dev/null
-        found=$(find "$inner_dir" -maxdepth 4 -iname "*.app" -type d \
-            ! -path "*/__MACOSX/*" \
-            -print -quit 2>/dev/null)
+        found=$(find "$inner_dir" -maxdepth 6 -iname "*.app" -type d \
+            ! -path "*/__MACOSX/*" -print -quit 2>/dev/null)
         [ -n "$found" ] && { echo "$found"; return 0; }
+    fi
+
+    local raw_bin
+    raw_bin=$(find "$search_dir" -maxdepth 4 -type f \
+        ! -path "*/__MACOSX/*" \
+        ! -iname "*.xml" ! -iname "*.plist" ! -iname "*.zip" \
+        ! -iname "*.png" ! -iname "*.icns" ! -iname "*.txt" \
+        -print -quit 2>/dev/null)
+    if [ -n "$raw_bin" ]; then
+        local stub_app="$search_dir/$APP_NAME/Contents/MacOS"
+        mkdir -p "$stub_app"
+        cp "$raw_bin" "$stub_app/Prism"
+        chmod +x "$stub_app/Prism"
+        cat > "$search_dir/$APP_NAME/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>Prism</string>
+    <key>CFBundleIdentifier</key><string>com.prism.macos</string>
+    <key>CFBundleName</key><string>Prism</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>4.5</string>
+</dict>
+</plist>
+PLIST
+        echo "$search_dir/$APP_NAME"
+        return 0
     fi
 
     return 1
