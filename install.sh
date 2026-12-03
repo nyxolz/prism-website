@@ -39,7 +39,7 @@ download() {
     curl \
         -L \
         --fail \
-        -# \
+        -
         "$URL" \
         -o "$DEST" \
         2>/dev/tty
@@ -90,20 +90,17 @@ LEFT=$(cat <<'LOGO'
                                            
              %%%            *+             
           %%%%                  -          
-       *####       +++******######%-       
-      #####     ++       +++******###      
-    %#****   =               +++++*****    
-   %%#**+  =                   ====+++++   
-  %%##**+.        %%@%%@@        ----====  
-  ###**+-       ++***#%@@@.       #:-----  
-  ******+.     @%.::=+#%%@-:.-     ##------ 
- ++++**+      %%#*.     %#-.:      ##----= 
- ====-*+     #@%##       ##*.-     **---== 
- %---:++      @%%%%     @##*+      ***-=== 
- %%::::++     @@@@@@@  %@@#*+     ****==== 
-  %%=::.:       =-:.. #%@@%       ++++===  
-  %%%##:..         :+*#%         ++++====  
-   #####***-                   *++===-==   
+       *
+    %
+   %%
+  %%
+  ******+.     @%.::=+
+ ++++**+      %%
+ ====-*+
+ %---:++      @%%%%     @
+ %%::::++     @@@@@@@  %@@
+  %%=::.:       =-:..
+  %%%
     ******++++               *+=====-==    
       +++++++++===       ++++========     
        +++++============+++-======:=       
@@ -303,6 +300,33 @@ EOF
     success "Roblox signed"
 }
 
+find_app_bundle() {
+    local search_dir="$1"
+
+    local found
+    found=$(find "$search_dir" -maxdepth 4 -iname "$APP_NAME" -type d -print -quit 2>/dev/null)
+    [ -n "$found" ] && { echo "$found"; return 0; }
+
+    found=$(find "$search_dir" -maxdepth 4 -iname "*.app" -type d \
+        ! -path "*/__MACOSX/*" \
+        -print -quit 2>/dev/null)
+    [ -n "$found" ] && { echo "$found"; return 0; }
+
+    local inner_zip
+    inner_zip=$(find "$search_dir" -maxdepth 3 -iname "*.zip" -print -quit 2>/dev/null)
+    if [ -n "$inner_zip" ]; then
+        local inner_dir="$search_dir/inner_extracted"
+        mkdir -p "$inner_dir"
+        ditto -x -k "$inner_zip" "$inner_dir" 2>/dev/null
+        found=$(find "$inner_dir" -maxdepth 4 -iname "*.app" -type d \
+            ! -path "*/__MACOSX/*" \
+            -print -quit 2>/dev/null)
+        [ -n "$found" ] && { echo "$found"; return 0; }
+    fi
+
+    return 1
+}
+
 do_install_prism() {
     INSTALL_DIR="/Applications"
 
@@ -340,20 +364,19 @@ do_install_prism() {
     ditto -x -k "$ZIP_FILE" "$EXTRACT_DIR" \
         || fail "Could not unzip archive"
 
-    INNER=$(find "$EXTRACT_DIR" -name "*.zip" -print -quit)
-
-    if [ -n "$INNER" ]; then
-        ditto -x -k "$INNER" "$EXTRACT_DIR" \
-            || fail "Could not extract application"
-    fi
-
-    APP_PATH=$(find "$EXTRACT_DIR" -name "$APP_NAME" -type d -print -quit)
-
-    [ -z "$APP_PATH" ] && fail "Prism.app not found"
-
     success "Extraction complete"
 
     step 5 6 "Installing Prism"
+
+    APP_PATH=$(find_app_bundle "$EXTRACT_DIR")
+
+    if [ -z "$APP_PATH" ]; then
+        printf "\n  ${RED}✗${RESET} Could not locate app bundle. Archive contents:\n"
+        find "$EXTRACT_DIR" -maxdepth 5 ! -path "*/__MACOSX/*" | head -40
+        fail "Prism.app not found — see listing above"
+    fi
+
+    printf "  ${GRAY}Found: $APP_PATH${RESET}\n"
 
     mkdir -p "$INSTALL_DIR"
 
