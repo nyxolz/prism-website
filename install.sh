@@ -35,38 +35,17 @@ RESET=$(tput sgr0 2>/dev/null)
 download() {
     URL="$1"
     DEST="$2"
-
-    curl \
-        -L \
-        --fail \
-        -
-        "$URL" \
-        -o "$DEST" \
-        2>/dev/tty
-
+    curl -L --fail --progress-bar "$URL" -o "$DEST" 2>/dev/tty
     if [ $? -ne 0 ] || [ ! -s "$DEST" ]; then
         return 1
     fi
-
     return 0
 }
 
-success() {
-    printf "\n  ${GREEN}✓${RESET} $1\n"
-}
-
-fail() {
-    printf "\n  ${RED}✗${RESET} $1\n"
-    exit 1
-}
-
-warn() {
-    printf "\n  ${YELLOW}!${RESET} $1\n"
-}
-
-step() {
-    printf "\n${BLUE}${BOLD}[$1/$2]${RESET} $3\n\n"
-}
+success() { printf "\n  ${GREEN}✓${RESET} $1\n"; }
+fail()    { printf "\n  ${RED}✗${RESET} $1\n"; exit 1; }
+warn()    { printf "\n  ${YELLOW}!${RESET} $1\n"; }
+step()    { printf "\n${BLUE}${BOLD}[$1/$2]${RESET} $3\n\n"; }
 
 MACOS=$(sw_vers -productVersion)
 
@@ -79,75 +58,71 @@ else
 fi
 
 MODEL=$(system_profiler SPHardwareDataType 2>/dev/null | awk -F': ' '/Model Name/ {print $2}')
-
-if [ -z "$MODEL" ]; then
-    MODEL="Unknown Mac"
-fi
+[ -z "$MODEL" ] && MODEL="Unknown Mac"
 
 clear
 
 print_banner() {
-    local LOGO_COL=43
+    local W=45
 
-    local logo_lines=(
-"                                           "
-"             %%%            *+             "
-"          %%%%                  -          "
-"       *####       +++******######%-       "
-"      #####     ++       +++******###      "
-"    %#****   =               +++++*****    "
-"   %%#**+  =                   ====+++++   "
-"  %%##**+.        %%@%%@@        ----====  "
-"  ###**+-       ++***#%@@@.       #:-----  "
-"  ******+.     @%.::=+#%%@-:.-     ##------"
-" ++++**+      %%#*.     %#-.:      ##----= "
-" ====-*+     #@%##       ##*.-     **---== "
-" %---:++      @%%%%     @##*+      ***-=== "
-" %%::::++     @@@@@@@  %@@#*+     ****==== "
-"  %%=::.:       =-:.. #%@@%       ++++===  "
-"  %%%##:..         :+*#%         ++++====  "
-"   #####***-                   *++===-==   "
-"    ******++++               *+=====-==    "
-"      +++++++++===       ++++========      "
-"       +++++============+++-======:=       "
-"          ===============-=======          "
-"             -====---:-=======             "
+    local -a L=(
+        "                                           "
+        "             %%%            *+             "
+        "          %%%%                  -          "
+        "       *####       +++******######%-       "
+        "      #####     ++       +++******###      "
+        "    %#****   =               +++++*****    "
+        "   %%#**+  =                   ====+++++   "
+        "  %%##**+.        %%@%%@@        ----====  "
+        "  ###**+-       ++***#%@@@.       #:-----  "
+        "  ******+.     @%.::=+#%%@-:.-     ##------"
+        " ++++**+      %%#*.     %#-.:      ##----= "
+        " ====-*+     #@%##       ##*.-     **---== "
+        " %---:++      @%%%%     @##*+      ***-=== "
+        " %%::::++     @@@@@@@  %@@#*+     ****==== "
+        "  %%=::.:       =-:.. #%@@%       ++++===  "
+        "  %%%##:..         :+*#%         ++++====  "
+        "   #####***-                   *++===-==   "
+        "    ******++++               *+=====-==    "
+        "      +++++++++===       ++++========      "
+        "       +++++============+++-======:=       "
+        "          ===============-=======          "
+        "             -====---:-=======             "
     )
 
-    local right_lines=(
-"${BOLD}${BLUE}Prism Installer${RESET}"
-"${GRAY}macOS Roblox External${RESET}"
-""
-"${BOLD}Developed by:${RESET}"
-"${CYAN}•${RESET} kysonlol      github.com/kysonlol"
-"${CYAN}•${RESET} nyxolz        github.com/nyxolz"
-"${CYAN}•${RESET} sk            github.com/skdidit"
-"${CYAN}•${RESET} Armorix Team  github.com/armorixteam"
-""
-"${BOLD}Contributors:${RESET}"
-"${CYAN}•${RESET} imeowforcash  github.com/imeowforcash"
-""
-"${BOLD}Prism:${RESET}"
-"${CYAN}•${RESET} v4.5 Public Beta"
-""
-"${BOLD}System:${RESET}"
-"${CYAN}•${RESET} macOS $MACOS"
-"${CYAN}•${RESET} $CHIP"
-"${CYAN}•${RESET} $MODEL"
-""
-"${BOLD}Discord:${RESET}"
-"${CYAN}•${RESET} discord.gg/prismmacos"
+    local -a R=(
+        "${BOLD}${BLUE}Prism Installer${RESET}"
+        "${GRAY}macOS Roblox External${RESET}"
+        ""
+        "${BOLD}Developed by:${RESET}"
+        "${CYAN}•${RESET} kysonlol      github.com/kysonlol"
+        "${CYAN}•${RESET} nyxolz        github.com/nyxolz"
+        "${CYAN}•${RESET} sk            github.com/skdidit"
+        "${CYAN}•${RESET} Armorix Team  github.com/armorixteam"
+        ""
+        "${BOLD}Contributors:${RESET}"
+        "${CYAN}•${RESET} imeowforcash  github.com/imeowforcash"
+        ""
+        "${BOLD}Prism:${RESET}"
+        "${CYAN}•${RESET} v4.5 Public Beta"
+        ""
+        "${BOLD}System:${RESET}"
+        "${CYAN}•${RESET} macOS $MACOS"
+        "${CYAN}•${RESET} $CHIP"
+        "${CYAN}•${RESET} $MODEL"
+        ""
+        "${BOLD}Discord:${RESET}"
+        "${CYAN}•${RESET} discord.gg/prismmacos"
     )
 
-    local total=${#logo_lines[@]}
-    local r_total=${#right_lines[@]}
-    [ $r_total -gt $total ] && total=$r_total
+    local total=${#L[@]}
+    [ ${#R[@]} -gt $total ] && total=${#R[@]}
 
     for (( i=0; i<total; i++ )); do
-        local left_raw="${logo_lines[$i]:-}"
-        local right_raw="${right_lines[$i]:-}"
-        printf "%-${LOGO_COL}s  " "$left_raw"
-        printf "%b\n" "$right_raw"
+        local left="${L[$i]:-}"
+        local right="${R[$i]:-}"
+        printf "%s  " "$left"
+        printf "%b\n" "$right"
     done
 }
 
@@ -158,13 +133,8 @@ printf "${GRAY}─────────────────────�
 
 remove_path() {
     TARGET="$1"
-
-    if [ ! -e "$TARGET" ] && [ ! -L "$TARGET" ]; then
-        return 0
-    fi
-
+    if [ ! -e "$TARGET" ] && [ ! -L "$TARGET" ]; then return 0; fi
     rm -rf "$TARGET" 2>/dev/null || sudo rm -rf "$TARGET" || fail "Could not remove $TARGET"
-
     success "Removed $TARGET"
 }
 
@@ -181,7 +151,6 @@ stop_roblox() {
 
 remove_old_prism() {
     FOUND=0
-
     for DIR in "/Applications" "$HOME/Applications"; do
         for TARGET in "$DIR/$APP_NAME" "$DIR/prism.app"; do
             if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
@@ -190,10 +159,7 @@ remove_old_prism() {
             fi
         done
     done
-
-    if [ "$FOUND" -eq 0 ]; then
-        printf "  ${GRAY}No previous Prism installs found${RESET}\n"
-    fi
+    [ "$FOUND" -eq 0 ] && printf "  ${GRAY}No previous Prism installs found${RESET}\n"
 }
 
 clean_old_roblox() {
@@ -202,34 +168,21 @@ clean_old_roblox() {
 
     for APP in "/Applications/Roblox.app" "$HOME/Applications/Roblox.app"; do
         [ -d "$APP" ] || continue
-
         VER=$(app_version "$APP")
-
         if [ "$VER" = "$SUPPORTED_VERSION" ] && [ -z "$ROBLOX_APP_PATH" ]; then
             ROBLOX_APP_PATH="$APP"
             continue
         fi
-
-        if [ "$STOPPED" -eq 0 ]; then
-            stop_roblox
-            STOPPED=1
-        fi
-
-        if [ -n "$VER" ]; then
-            printf "  ${GRAY}Old version found ($VER) at $APP${RESET}\n"
-        else
-            printf "  ${GRAY}Unrecognized Roblox install at $APP${RESET}\n"
-        fi
-
+        if [ "$STOPPED" -eq 0 ]; then stop_roblox; STOPPED=1; fi
+        [ -n "$VER" ] \
+            && printf "  ${GRAY}Old version found ($VER) at $APP${RESET}\n" \
+            || printf "  ${GRAY}Unrecognized Roblox install at $APP${RESET}\n"
         remove_path "$APP"
     done
 
     for APP in "/Applications/RobloxPlayer.app" "$HOME/Applications/RobloxPlayer.app"; do
         if [ -d "$APP" ]; then
-            if [ "$STOPPED" -eq 0 ]; then
-                stop_roblox
-                STOPPED=1
-            fi
+            if [ "$STOPPED" -eq 0 ]; then stop_roblox; STOPPED=1; fi
             remove_path "$APP"
         fi
     done
@@ -240,50 +193,37 @@ install_roblox() {
     ROBLOX_DEST="/Applications"
 
     printf "  ${GRAY}Downloading Roblox $SUPPORTED_VERSION${RESET}\n\n"
-
     download "$ROBLOX_URL_TO_USE" "$ROBLOX_ZIP" || fail "Failed to download Roblox"
-
     success "Roblox download complete"
 
     rm -rf "$ROBLOX_EXTRACT"
     mkdir -p "$ROBLOX_EXTRACT"
 
-    ditto -x -k "$ROBLOX_ZIP" "$ROBLOX_EXTRACT" \
-        || fail "Could not extract Roblox zip"
+    ditto -x -k "$ROBLOX_ZIP" "$ROBLOX_EXTRACT" || fail "Could not extract Roblox zip"
 
     ROBLOX_SRC=$(find "$ROBLOX_EXTRACT" -name "RobloxPlayer.app" -type d -print -quit)
-
-    if [ -z "$ROBLOX_SRC" ]; then
-        ROBLOX_SRC=$(find "$ROBLOX_EXTRACT" -name "Roblox.app" -type d -print -quit)
-    fi
-
+    [ -z "$ROBLOX_SRC" ] && ROBLOX_SRC=$(find "$ROBLOX_EXTRACT" -name "Roblox.app" -type d -print -quit)
     [ -z "$ROBLOX_SRC" ] && fail "Roblox.app not found in archive"
 
     success "Extraction complete"
 
     cp -R "$ROBLOX_SRC" "$ROBLOX_DEST/Roblox.app" 2>/dev/null
-
     if [ $? -ne 0 ]; then
         sudo cp -R "$ROBLOX_SRC" "$ROBLOX_DEST/Roblox.app" || fail "Failed to install Roblox"
     fi
 
-    if [ -d "$ROBLOX_DEST/Roblox.app/Contents/MacOS/RobloxMenuBar.app" ]; then
+    [ -d "$ROBLOX_DEST/Roblox.app/Contents/MacOS/RobloxMenuBar.app" ] && \
         remove_path "$ROBLOX_DEST/Roblox.app/Contents/MacOS/RobloxMenuBar.app"
-    fi
 
     INSTALLED_VERSION=$(app_version "$ROBLOX_DEST/Roblox.app")
-
-    if [ -z "$INSTALLED_VERSION" ]; then
-        fail "Could not verify installed Roblox version"
-    fi
+    [ -z "$INSTALLED_VERSION" ] && fail "Could not verify installed Roblox version"
 
     success "Roblox $INSTALLED_VERSION installed to $ROBLOX_DEST"
-
     ROBLOX_APP_PATH="$ROBLOX_DEST/Roblox.app"
 }
 
 sign_roblox() {
-    cat > "$ENTITLEMENTS_FILE" <<'EOF'
+    cat > "$ENTITLEMENTS_FILE" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -296,10 +236,9 @@ sign_roblox() {
     <true/>
 </dict>
 </plist>
-EOF
+PLIST
 
     [ -z "$ROBLOX_APP_PATH" ] && fail "Roblox.app not found for signing"
-
     printf "  ${CYAN}Signing:${RESET} $ROBLOX_APP_PATH\n"
 
     codesign --force --deep --sign - --entitlements "$ENTITLEMENTS_FILE" "$ROBLOX_APP_PATH" 2>/dev/null \
@@ -344,11 +283,11 @@ find_app_bundle() {
         ! -iname "*.png" ! -iname "*.icns" ! -iname "*.txt" \
         -print -quit 2>/dev/null)
     if [ -n "$raw_bin" ]; then
-        local stub_app="$search_dir/$APP_NAME/Contents/MacOS"
-        mkdir -p "$stub_app"
-        cp "$raw_bin" "$stub_app/Prism"
-        chmod +x "$stub_app/Prism"
-        cat > "$search_dir/$APP_NAME/Contents/Info.plist" <<'PLIST'
+        local stub="$search_dir/$APP_NAME"
+        mkdir -p "$stub/Contents/MacOS"
+        cp "$raw_bin" "$stub/Contents/MacOS/Prism"
+        chmod +x "$stub/Contents/MacOS/Prism"
+        cat > "$stub/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -361,7 +300,7 @@ find_app_bundle() {
 </dict>
 </plist>
 PLIST
-        echo "$search_dir/$APP_NAME"
+        echo "$stub"
         return 0
     fi
 
@@ -393,38 +332,28 @@ do_install_prism() {
     fi
 
     step 3 6 "Downloading Prism"
-
     download "$PRISM_URL" "$ZIP_FILE" || fail "Download failed"
-
     success "Download complete"
 
     step 4 6 "Extracting Prism"
-
     mkdir -p "$EXTRACT_DIR"
-
-    ditto -x -k "$ZIP_FILE" "$EXTRACT_DIR" \
-        || fail "Could not unzip archive"
-
+    ditto -x -k "$ZIP_FILE" "$EXTRACT_DIR" || fail "Could not unzip archive"
     success "Extraction complete"
 
     step 5 6 "Installing Prism"
-
     APP_PATH=$(find_app_bundle "$EXTRACT_DIR")
 
     if [ -z "$APP_PATH" ]; then
         printf "\n  ${RED}✗${RESET} Could not locate app bundle. Archive contents:\n"
         find "$EXTRACT_DIR" -maxdepth 5 ! -path "*/__MACOSX/*" | head -40
-        fail "Prism.app not found — see listing above"
+        fail "Prism.app not found"
     fi
 
     printf "  ${GRAY}Found: $APP_PATH${RESET}\n"
-
     mkdir -p "$INSTALL_DIR"
-
     chown -R "$(whoami)" "$APP_PATH"
 
     cp -R "$APP_PATH" "$INSTALL_DIR/$APP_NAME" 2>/dev/null
-
     if [ $? -ne 0 ]; then
         sudo cp -R "$APP_PATH" "$INSTALL_DIR/$APP_NAME" || fail "Installation failed"
     fi
@@ -432,11 +361,8 @@ do_install_prism() {
     success "Prism installed to $INSTALL_DIR"
 
     step 6 6 "Signing Roblox and clearing quarantine"
-
     sign_roblox
-
     xattr -cr "$INSTALL_DIR/$APP_NAME" 2>/dev/null || sudo xattr -cr "$INSTALL_DIR/$APP_NAME"
-
     success "Quarantine cleared"
 
     echo ""
@@ -447,13 +373,9 @@ do_install_prism() {
 
 do_uninstall_prism() {
     printf "\n${BLUE}${BOLD}[!]${RESET} Uninstalling Prism\n\n"
-
     REMOVED=0
 
-    for TARGET in \
-        "/Applications/$APP_NAME" \
-        "$HOME/Applications/$APP_NAME"
-    do
+    for TARGET in "/Applications/$APP_NAME" "$HOME/Applications/$APP_NAME"; do
         if [ -e "$TARGET" ]; then
             remove_path "$TARGET"
             REMOVED=1
@@ -466,7 +388,6 @@ do_uninstall_prism() {
         echo ""
         printf "${GREEN}${BOLD}✓ Prism has been uninstalled.${RESET}\n"
     fi
-
     echo ""
 }
 
