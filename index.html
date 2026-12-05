@@ -263,6 +263,12 @@ section:nth-child(3) { animation-delay: 0.1s; }
   gap: 8px;
 }
 
+.ui-item-ios {
+  grid-column: 1 / -1;
+  width: calc((100% - 16px) / 2);
+  justify-self: center;
+}
+
 .ui-image {
   width: 100%;
   height: auto;
@@ -295,6 +301,10 @@ section:nth-child(3) { animation-delay: 0.1s; }
   padding: 28px 24px;
   max-width: 600px;
   margin: 0 auto;
+}
+
+.install-box + .install-box {
+  margin-top: 20px;
 }
 
 .install-box h3 {
@@ -530,6 +540,10 @@ footer a.tos-trigger:hover {
     gap: 24px;
   }
 
+  .ui-item-ios {
+    width: calc((100% - 24px) / 2);
+  }
+
   .install-box {
     padding: 40px;
   }
@@ -585,6 +599,10 @@ footer a.tos-trigger:hover {
   .ui-grid {
     grid-template-columns: 1fr;
   }
+
+  .ui-item-ios {
+    width: 100%;
+  }
 }
 </style>
 </head>
@@ -605,7 +623,7 @@ footer a.tos-trigger:hover {
 <main>
   <section class="hero">
     <h1 class="hero-title">Prism</h1>
-    <p class="hero-subtitle">A free, keyless MacOS External for Roblox.</p>
+    <p class="hero-subtitle">A free MacOS &amp; iOS external for Roblox.</p>
     <div class="hero-buttons">
       <a href="https://docs.getprism.lol" target="_blank" rel="noreferrer" class="btn btn-primary">Docs</a>
     </div>
@@ -622,6 +640,10 @@ footer a.tos-trigger:hover {
         <img class="ui-image" src="esp.png" alt="Prism ESP">
         <span class="ui-label">ESP</span>
       </div>
+      <div class="ui-item ui-item-ios">
+        <img class="ui-image" src="ios.png" alt="Prism iOS">
+        <span class="ui-label">iOS</span>
+      </div>
     </div>
     <p class="ui-disclaimer">Note: This is not the final UI and may be subject to changes.</p>
   </section>
@@ -632,6 +654,10 @@ footer a.tos-trigger:hover {
       <h3>macOS</h3>
       <div class="code-block">curl -fsSL https://getprism.lol/install.sh | bash</div>
       <button class="copy-btn">copy</button>
+    </div>
+    <div class="install-box">
+      <h3>iOS</h3>
+      <a href="https://files.catbox.moe/331qg9.ipa" class="btn btn-primary">Download</a>
     </div>
   </section>
 </main>
