@@ -314,6 +314,50 @@ section:nth-child(3) { animation-delay: 0.1s; }
   font-weight: 600;
 }
 
+.ios-warning {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 8px;
+  background: rgba(250, 204, 21, 0.09);
+  color: #fde68a;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.ios-warning[hidden] {
+  display: none;
+}
+
+.ios-warning h4 {
+  margin-bottom: 12px;
+  color: #facc15;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ios-warning p + p {
+  margin-top: 14px;
+}
+
+.ios-warning p a {
+  color: #facc15;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ios-warning .btn {
+  margin-top: 18px;
+  background: #facc15;
+  border-color: #facc15;
+  color: #17130a;
+}
+
+.ios-warning .btn:hover {
+  background: #fde047;
+  border-color: #fde047;
+}
+
 .code-block {
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid var(--glass-border);
@@ -657,7 +701,13 @@ footer a.tos-trigger:hover {
     </div>
     <div class="install-box">
       <h3>iOS</h3>
-      <a href="https://files.catbox.moe/331qg9.ipa" class="btn btn-primary">Download</a>
+      <button type="button" class="btn btn-primary" id="ios-download" aria-expanded="false" aria-controls="ios-warning">Download</button>
+      <div class="ios-warning" id="ios-warning" role="region" aria-labelledby="ios-warning-title" hidden>
+        <h4 id="ios-warning-title">WARNING</h4>
+        <p>Installation on iOS requires a developer cert with get-task-allow. This includes certificates provisioned from your Apple ID, and some paid developer certs. There is no support yet for distribution certificates, TrollStore or jailbroken devices. If you are jailbroken or have TrollStore installed, please sign &amp; install Prism with a developer cert.</p>
+        <p>Whether you have get-task-allow if you paid for a certificate depends on your provider/plan. For more information on installation, questions or concerns, join our <a href="https://discord.gg/prismmacos" target="_blank" rel="noopener noreferrer">Discord server</a>.</p>
+        <a href="https://files.catbox.moe/331qg9.ipa" class="btn">Continue Download</a>
+      </div>
     </div>
   </section>
 </main>
@@ -693,6 +743,12 @@ footer a.tos-trigger:hover {
 </div>
 
 <script>
+  document.getElementById('ios-download').addEventListener('click', function() {
+    const warning = document.getElementById('ios-warning');
+    warning.hidden = false;
+    this.setAttribute('aria-expanded', 'true');
+    warning.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
   document.querySelectorAll('.copy-btn').forEach(btn => {
     btn.addEventListener('click', function() {
       const codeBlock = this.previousElementSibling;
