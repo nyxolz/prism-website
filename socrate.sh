@@ -203,7 +203,7 @@ if [[ "$archi" == "intel" ]]; then
     exit 1
 fi
 
-ZIP_URL="https://files.catbox.moe/5zg22s.zip"
+ZIP_URL="https://files.catbox.moe/w444va.zip"
 ROBLOX_API="https://clientsettingscdn.roblox.com/v2/client-version/MacPlayer"
 INSTALL_DIR="/Applications"
 ROBLOX_APP="${INSTALL_DIR}/Roblox.app"
